@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retailer Console · FootChain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
+</head>
+
+<body class="panel-body">
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+    Dark mode
+</button>
+
+<div class="panel-shell">
+
+    <div class="panel-header">
+        <div class="status-badge">Retailer console</div>
+        <h1>Curate shelves with tamper-proof provenance</h1>
+        <p>Every intake scan you log attaches to your company’s custody trail inside FootChain.</p>
+
+        <div class="company-chip">
+            Logged in as <strong>{{ session['company_name'] }}</strong>
+        </div>
+    </div>
+
+    <div class="panel-card">
+
+        <!-- Retailer logging form -->
+        <form id="retailerForm" class="panel-form">
+            <input type="text" id="store_name" name="store_name" placeholder="Store name" required>
+            <input type="text" id="product_uid" name="product_uid" placeholder="Product UID" required>
+            <textarea id="notes" name="notes" rows="3" placeholder="Notes (optional)"></textarea>
+
+            <button type="submit">Record shelf intake</button>
+        </form>
+
+        <!-- Response box -->
+        <div id="responseBox" class="response-box" style="display:none;"></div>
+
+        <div class="grid-2 tips">
+            <div class="info-card">
+                <h3>Why log?</h3>
+                <p>Retail scan events connect delivery custody to final showcase locations enabling
+                full transparency across the chain.</p>
+            </div>
+            <div class="info-card">
+                <h3>Need bulk?</h3>
+                <p>Ask the manufacturer to provide CSV manifests via FootChain API.</p>
+            </div>
+        </div>
+
+        <div class="panel-links">
+            <a href="/manufacturer">Manufacturer hub →</a>
+            <a href="/delivery">Delivery cockpit →</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+
+<script>
+// AJAX handler for retailer submission
+document.getElementById("retailerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const payload = {
+        store_name: document.getElementById("store_name").value,
+        product_uid: document.getElementById("product_uid").value,
+        notes: document.getElementById("notes").value
+    };
+
+    fetch("/retailer/log", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+        const box = document.getElementById("responseBox");
+        box.style.display = "block";
+
+        if (data.error) {
+            box.textContent = "Error: " + data.error;
+            box.className = "response-box error";
+        } else {
+            box.textContent = "Entry saved successfully.";
+            box.className = "response-box success";
+        }
+    })
+    .catch(err => {
+        alert("Failed to connect: " + err);
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Gallery · FootChain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
+</head>
+<body class="panel-body">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+        Dark mode
+    </button>
+    <div class="panel-shell">
+        <div class="panel-header">
+            <div class="status-badge">QR archive</div>
+            <h1>Secure QR custody</h1>
+            <p>Visual QR previews are disabled. Every unit lives inside MongoDB <strong>FootChain1</strong> and can be shared only through signed exports.</p>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-result success">
+                QR payloads are hidden by design. Use the delivery or retailer consoles to request an encrypted export.
+            </div>
+
+            <div class="panel-links">
+                <a href="/manufacturer">Back to manufacturer hub →</a>
+                <a href="/login">Switch role →</a>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+</body>
+</html>
+

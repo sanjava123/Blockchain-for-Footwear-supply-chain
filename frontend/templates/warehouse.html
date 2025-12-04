@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warehouse Operations · FootChain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
+</head>
+
+<body class="panel-body">
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+    Dark mode
+</button>
+
+<div class="panel-shell">
+
+    <div class="panel-header">
+        <div class="status-badge">Warehouse console</div>
+        <h1>Stage pallets with immutable custody</h1>
+        <p>Record warehouse-level events to maintain an unbroken audit trail across FootChain.</p>
+
+        <div class="company-chip">
+            Logged in as <strong>{{ session['company_name'] }}</strong>
+        </div>
+    </div>
+
+    <div class="panel-card">
+
+        <!-- Warehouse logging form -->
+        <form id="warehouseForm" class="panel-form">
+            <input type="text" id="hub_code" name="hub_code" placeholder="Hub / warehouse code" required>
+            <input type="text" id="batch_id" name="batch_id" placeholder="Batch or pallet ID" required>
+            <textarea id="actions" name="actions" rows="3" placeholder="Actions performed (e.g., seal check, cold storage)">
+            </textarea>
+
+            <button type="submit">Log warehouse event</button>
+        </form>
+
+        <!-- Response box -->
+        <div id="responseBox" class="response-box" style="display:none;"></div>
+
+        <div class="grid-2 tips">
+            <div class="info-card">
+                <h3>Traceable by design</h3>
+                <p>Warehouse entries link inbound and outbound movements to the custody chain.</p>
+            </div>
+            <div class="info-card">
+                <h3>Instant delivery sync</h3>
+                <p>Once pallets are cleared, delivery can pick up events immediately.</p>
+            </div>
+        </div>
+
+        <div class="panel-links">
+            <a href="/delivery">Go to delivery console →</a>
+            <a href="/manufacturer">Return to manufacturer hub →</a>
+        </div>
+
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+
+<script>
+// AJAX handler
+document.getElementById("warehouseForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const payload = {
+        hub_code: document.getElementById("hub_code").value,
+        batch_id: document.getElementById("batch_id").value,
+        actions: document.getElementById("actions").value
+    };
+
+    fetch("/warehouse/log", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+        const box = document.getElementById("responseBox");
+        box.style.display = "block";
+
+        if (data.error) {
+            box.textContent = "Error: " + data.error;
+            box.className = "response-box error";
+        } else {
+            box.textContent = "Warehouse event logged successfully.";
+            box.className = "response-box success";
+        }
+    })
+    .catch(err => {
+        alert("Failed to connect: " + err);
+    });
+});
+</script>
+
+</body>
+</html>

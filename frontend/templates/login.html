@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootChain · Access Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body>
+    <div class="auth-shell">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+            Dark mode
+        </button>
+
+        <div class="auth-header">
+            <h1>Connect to FootChain</h1>
+            <p>Log in as a manufacturer, retailer, warehouse, or delivery lead. Each session is fingerprinted on the identity chain.</p>
+        </div>
+
+        {% if error %}
+        <div class="error-banner">{{ error }}</div>
+        {% endif %}
+
+        <form class="auth-form" method="POST">
+            <input type="text" name="full_name" placeholder="Full name" required>
+            <input type="email" name="email" placeholder="Work email" required>
+            <input type="text" name="company_name" placeholder="Company / collective" required>
+            <input type="text" name="location" placeholder="Region / station" required>
+            <select name="role" required>
+                <option value="" disabled selected>Select role</option>
+                <option value="manufacturer">Manufacturer</option>
+                <option value="retailer">Retailer</option>
+                <option value="warehouse">Warehouse</option>
+                <option value="delivery">Delivery</option>
+            </select>
+            <button type="submit">Enter control panel</button>
+        </form>
+        <p class="role-hint">Need to switch orgs? <a href="/logout">Sign out</a> then rejoin.</p>
+    </div>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+</body>
+</html>
+

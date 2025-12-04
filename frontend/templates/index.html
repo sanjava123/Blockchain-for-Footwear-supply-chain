@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootChain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+    Dark mode
+</button>
+<main class="scene">
+    <div class="gradient-glow"></div>
+    <div id="orbit-container" aria-hidden="true"></div>
+
+    <header class="hero">
+        <p class="eyebrow">Trace every sneaker · Block by block</p>
+        <h1>FootChain</h1>
+        <p class="lead">
+            A blockchain cockpit for manufacturers, couriers, and shoppers.
+            Upload production batches, get verifiable QR fingerprints, and deliver
+            trust for your brand.
+        </p>
+        <div class="cta-group">
+            <a href="/login" class="btn primary">Launch FootChain login</a>
+            <a href="/customer" class="btn ghost">Verify your sneaker</a>
+        </div>
+
+    </header>
+
+    <section class="floating-cards">
+        <article class="card">
+            <p class="card-eyebrow">01 · Upload</p>
+            <h3>Batch ingestion</h3>
+            <p>Drop Excel manifests and FootChain auto-validates inventory lines in real time.</p>
+        </article>
+        <article class="card">
+            <p class="card-eyebrow">02 · Encode</p>
+            <h3>Secured QR codes</h3>
+            <p>Generate encrypted QR stamps that inherit shoe DNA and shipment context which is immutable.</p>
+        </article>
+        <article class="card">
+            <p class="card-eyebrow">03 · Deliver</p>
+            <h3>Live custody</h3>
+            <p>Hand-offs decentralized chain, giving customers trust and honesty of the brand.</p>
+        </article>
+    </section>
+
+    <a href="/login" class="next-btn" aria-label="Continue to FootChain login">Start with secure login →</a>
+</main>
+
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

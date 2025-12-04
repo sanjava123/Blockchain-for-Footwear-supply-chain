@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Verification · FootChain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
+</head>
+
+<body class="panel-body">
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+    Dark mode
+</button>
+
+<div class="panel-shell">
+
+    <div class="panel-header">
+        <div class="status-badge">Customer Verification</div>
+        <h1>Check your product's authenticity</h1>
+        <p>Enter a product unit UID from your QR code to verify its identity on the FootChain custody network.</p>
+    </div>
+
+    <div class="panel-card">
+
+        <!-- Customer Verification Form -->
+        <form id="verifyForm" class="panel-form">
+            <input type="text" id="uid" name="uid" placeholder="Enter product UID (e.g., SHOE123-001)" required>
+            <button type="submit">Verify Product</button>
+        </form>
+
+        <div id="resultBox" class="result-box" style="display:none;"></div>
+
+        <div class="grid-2 tips">
+            <div class="info-card">
+                <h3>What is a UID?</h3>
+                <p>It is a unique identity created per product, linked to QR and encrypted using FootChain.</p>
+            </div>
+            <div class="info-card">
+                <h3>Why verify?</h3>
+                <p>FootChain ensures your item came from the manufacturer and passed through verified retailers only.</p>
+            </div>
+        </div>
+
+        <div class="panel-links">
+            <a href="/manufacturer">Manufacturer hub →</a>
+            <a href="/delivery">Delivery console →</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+
+<script>
+// Verification API handler
+document.getElementById("verifyForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const uid = document.getElementById("uid").value.trim();
+
+    fetch("/customer/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ uid: uid })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        const box = document.getElementById("resultBox");
+        box.style.display = "block";
+
+        if (data.error) {
+            box.className = "result-box error";
+            box.textContent = "Error: " + data.error;
+        }
+        else if (data.exists === false) {
+            box.className = "result-box error";
+            box.textContent = "No such product UID found in FootChain.";
+        }
+        else {
+            // Product found
+            box.className = "result-box success";
+            box.innerHTML = `
+                <strong>Product Verified</strong><br><br>
+                Brand: ${data.brand}<br>
+                Model: ${data.model}<br>
+                Batch: ${data.batch}<br>
+                Company: ${data.company}<br>
+                Generated: ${data.timestamp}<br>
+            `;
+        }
+    })
+    .catch(err => {
+        alert("Verification failed: " + err);
+    });
+});
+</script>
+
+</body>
+</html>

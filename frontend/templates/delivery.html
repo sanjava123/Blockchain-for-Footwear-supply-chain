@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Console · FootChain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
+</head>
+
+<body class="panel-body">
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+    Dark mode
+</button>
+
+<div class="panel-shell">
+
+    <div class="panel-header">
+        <div class="status-badge">Delivery console</div>
+        <h1>Transport goods with verifiable custody</h1>
+        <p>Each pickup, movement, and drop-off is linked to your FootChain identity to ensure end-to-end audit integrity.</p>
+
+        <div class="company-chip">
+            Logged in as <strong>{{ session['company_name'] }}</strong>
+        </div>
+    </div>
+
+    <div class="panel-card">
+
+        <!-- Delivery logging form -->
+        <form id="deliveryForm" class="panel-form">
+            <input type="text" id="courier_id" name="courier_id" placeholder="Courier ID" required>
+            <input type="text" id="package_uid" name="package_uid" placeholder="Package or unit UID" required>
+            <textarea id="event_notes" name="event_notes" rows="3" placeholder="Event details (pickup, in-transit scan, handoff, etc.)"></textarea>
+
+            <button type="submit">Record delivery event</button>
+        </form>
+
+        <!-- Response Message -->
+        <div id="responseBox" class="response-box" style="display:none;"></div>
+
+        <div class="grid-2 tips">
+            <div class="info-card">
+                <h3>Why record?</h3>
+                <p>Delivery events close the custody loop, allowing FootChain to verify the entire product journey.</p>
+            </div>
+            <div class="info-card">
+                <h3>Movement proof</h3>
+                <p>Each event includes courier identity and timestamps so no segment of the trip is unverifiable.</p>
+            </div>
+        </div>
+
+        <div class="panel-links">
+            <a href="/warehouse">Back to warehouse →</a>
+            <a href="/manufacturer">Manufacturer hub →</a>
+        </div>
+
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+
+<script>
+// AJAX Request Handler for Delivery Events
+document.getElementById("deliveryForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const payload = {
+        courier_id: document.getElementById("courier_id").value,
+        package_uid: document.getElementById("package_uid").value,
+        event_notes: document.getElementById("event_notes").value
+    };
+
+    fetch("/delivery/log", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+        const box = document.getElementById("responseBox");
+        box.style.display = "block";
+
+        if (data.error) {
+            box.textContent = "Error: " + data.error;
+            box.className = "response-box error";
+        } else {
+            box.textContent = "Delivery event recorded successfully.";
+            box.className = "response-box success";
+        }
+    })
+    .catch(err => {
+        alert("Failed to connect: " + err);
+    });
+});
+</script>
+
+</body>
+</html>

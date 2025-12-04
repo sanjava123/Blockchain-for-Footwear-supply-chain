@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manufacturer · FootChain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='manufacturer.css') }}">
+</head>
+<script>
+document.getElementById("uploadForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const formData = new FormData();
+    const fileInput = document.getElementById("excel_file");
+
+    if (!fileInput.files.length) {
+        alert("Please select an Excel file.");
+        return;
+    }
+
+    formData.append("excel_file", fileInput.files[0]);
+
+    fetch("/manufacturer/upload", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) {
+            alert("Error: " + data.error);
+            return;
+        }
+
+        // Success → enable QR button
+        document.getElementById("generateBtn").disabled = false;
+
+        alert("Excel uploaded successfully.");
+        location.reload();  // refresh to update the state
+    })
+    .catch(err => {
+        alert("Upload failed: " + err);
+    });
+});
+</script>
+
+<body>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+    Dark mode
+</button>
+
+<div class="aurora"></div>
+
+<header class="navbar">
+    <div class="logo">FootChain Manufacturer</div>
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/customer">Customer</a>
+        <a href="/delivery">Delivery</a>
+        <a href="/manufacturer" class="active">Manufacturer</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<main class="layout">
+
+    <!-- UPLOAD PANEL -->
+    <section class="panel upload-panel">
+        <p class="pill">Step 01 · Upload manifest</p>
+        <h1>Bring your drop online</h1>
+
+        <p class="subtitle">
+            Upload your Excel manifest (.xlsx). Each row becomes a verifiable product identity
+            that cannot be tampered with once processed.
+        </p>
+
+        <div class="company-chip">
+            Logged in as <span>{{ company }}</span>
+        </div>
+
+        {% if not excel_uploaded %}
+        <!-- Upload Form -->
+        <form id="uploadForm" class="upload-form" enctype="multipart/form-data">
+            <label class="dropzone" id="dropArea" for="excel_file">
+                <div class="drop-icon">⬆</div>
+                <div class="drop-text">
+                    <strong>Upload Excel manifest (.xlsx)</strong>
+                    <span id="uploadLabel">or click to browse</span>
+                </div>
+                <small>Max size: 5 MB</small>
+            </label>
+
+            <input type="file" id="excel_file" name="excel_file" accept=".xls,.xlsx" hidden>
+
+            <button class="btn primary" type="submit" id="uploadBtn">
+                Upload & Validate
+                <span class="btn-glow"></span>
+            </button>
+        </form>
+        <div id="uploadSuccessBox" class="success-state" style="display:none;">
+    <p>Excel uploaded successfully. You can generate QR codes now.</p>
+</div>
+
+
+        {% else %}
+        <!-- Success Message -->
+        <div class="success-state">
+            <p>Manifest uploaded successfully. Ready for QR generation.</p>
+            <p class="hint">Proceed to step 2 to generate QR identities.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- QR GENERATION PANEL -->
+    <section class="panel status-panel">
+
+        <div class="status-card">
+            <p class="pill ghost">Step 02 · Encode QR</p>
+            <h2>Generate QR identities</h2>
+            <p>
+                Convert your manifest into secure QR codes and push product identities into your
+                company-specific FootChain database.
+            </p>
+
+            <button class="btn secondary" id="generateBtn" {% if not excel_uploaded %}disabled{% endif %}>
+                <span id="generateText">Generate QR Batch</span>
+                <span class="loader" id="loader" aria-hidden="true"></span>
+            </button>
+
+            <div class="sparkline">
+                <span>Processing Status</span>
+                <div class="bar">
+                    <div class="bar-progress"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <p class="pill ghost">Step 03 · Data handling</p>
+            <ul class="steps">
+                <li>Encrypted PNGs and metadata stored in MongoDB <strong>Footchain_{{ company|lower|replace(' ', '-') }}</strong></li>
+                <li>QR files stored under: <code>/backend/companies/&lt;slug&gt;/manufacturer/qr_codes</code></li>
+                <li>JSON + activity logs saved per company</li>
+            </ul>
+
+            <a class="link" href="/login">Back to access control →</a>
+        </div>
+
+    </section>
+</main>
+
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+
+<script>
+document.getElementById("generateBtn")?.addEventListener("click", function() {
+    const btn = document.getElementById("generateBtn");
+    const text = document.getElementById("generateText");
+    const loader = document.getElementById("loader");
+
+    btn.disabled = true;
+    text.textContent = "Processing...";
+    loader.style.display = "inline-block";
+
+    fetch("/manufacturer/generate_qr", { method: "POST" })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            loader.style.display = "none";
+            text.textContent = "Generate QR Batch";
+
+            if (data.error) {
+                alert("Error: " + data.error);
+            } else {
+                alert("QR Generation Complete. Check your company folder.");
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            loader.style.display = "none";
+            text.textContent = "Generate QR Batch";
+            alert("Failed: " + err);
+        });
+});
+</script>
+
+<script src="{{ url_for('static', filename='manufacturer.js') }}"></script>
+
+</body>
+</html>

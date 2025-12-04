@@ -1,0 +1,10 @@
+{
+    "products": [
+        {
+            "product_id": "LV-0001",
+            "brand_name": "Louis Vuitton",
+            "product_name": "LV Runner Tactic",
+            "category": "Sandals",
+            "material_type": "Suede",
+            "factory_location": "Italy",
+            "manufacture_date": 
